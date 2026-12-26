@@ -37,6 +37,8 @@ class PlayingState(GameState):
         self.max_rally_speed = 0
         self.left.reset()
         self.right.reset()
+        if self.ctx.mode is Mode.TWO_PLAYER:
+            self.right.speed = HUMAN_PADDLE_SPEED
         self.ai = AiController(self.ctx.difficulty)
         self.serve_dir = random.choice([-1, 1]) if self.ctx.settings.serve_random else 1
         self.ball.max_speed = RALLY_MAX_SPEED if self.ctx.mode is Mode.RALLY else self.ctx.ball_max_speed
@@ -46,13 +48,18 @@ class PlayingState(GameState):
         if event.type == pygame.KEYDOWN and event.key == pygame.K_ESCAPE:
             self.ctx.change_state(StateId.PAUSED)
 
+    def _direction(self, slot: int, up: bool, down: bool) -> int:
+        if up or down:
+            return int(down) - int(up)
+        return self.ctx.gamepads.direction(slot)
+
     def update(self, dt: float) -> None:
         keys = pygame.key.get_pressed()
-        kb = self.ctx.settings.keys
-        self.left.move((1 if keys[kb.p1_down] else 0) - (1 if keys[kb.p1_up] else 0), dt)
-        right_active = self.ctx.mode is Mode.TWO_PLAYER
-        if right_active:
-            self.right.move((1 if keys[kb.p2_down] else 0) - (1 if keys[kb.p2_up] else 0), dt)
+        settings = self.ctx.settings
+        kb = settings.keys
+        self.left.move(self._direction(settings.p1_gamepad, keys[kb.p1_up], keys[kb.p1_down]), dt)
+        if self.ctx.mode is Mode.TWO_PLAYER:
+            self.right.move(self._direction(settings.p2_gamepad, keys[kb.p2_up], keys[kb.p2_down]), dt)
         elif self.ctx.mode is Mode.VS_AI:
             self.ai.update(self.ball, self.right, dt)
         else:

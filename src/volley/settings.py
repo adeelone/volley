@@ -38,6 +38,8 @@ class GameSettings:
     serve_random: bool = True
     fullscreen: bool = False
     keys: KeyBindings = field(default_factory=KeyBindings)
+    p1_gamepad: int = 0
+    p2_gamepad: int = 0
 
 
 @dataclass
@@ -67,10 +69,16 @@ def _clamp_volume(value: Any, default: float) -> float:
         return default
 
 
+def _gamepad_slot(value: Any) -> int:
+    return value if type(value) is int and value > 0 else 0
+
+
 def settings_from_dict(data: dict[str, Any]) -> GameSettings:
     defaults = GameSettings()
     keys_raw = data.get("keys", {})
     keys = KeyBindings(**{k: int(v) for k, v in keys_raw.items() if hasattr(defaults.keys, k)})
+    p1 = _gamepad_slot(data.get("p1_gamepad"))
+    p2 = _gamepad_slot(data.get("p2_gamepad"))
     return GameSettings(
         music_volume=_clamp_volume(data.get("music_volume"), defaults.music_volume),
         sfx_volume=_clamp_volume(data.get("sfx_volume"), defaults.sfx_volume),
@@ -82,6 +90,8 @@ def settings_from_dict(data: dict[str, Any]) -> GameSettings:
         serve_random=bool(data.get("serve_random", defaults.serve_random)),
         fullscreen=bool(data.get("fullscreen", defaults.fullscreen)),
         keys=keys,
+        p1_gamepad=p1,
+        p2_gamepad=p2 if p2 != p1 else 0,
     )
 
 

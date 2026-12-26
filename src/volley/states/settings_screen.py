@@ -24,6 +24,8 @@ class SettingsState(GameState):
         "p1_down",
         "p2_up",
         "p2_down",
+        "p1_gamepad",
+        "p2_gamepad",
         "back",
     ]
 
@@ -69,6 +71,10 @@ class SettingsState(GameState):
             s.win_score = max(3, min(31, s.win_score + direction))
         elif row in {"p1_up", "p1_down", "p2_up", "p2_down"}:
             self.rebinding = row
+        elif row == "p1_gamepad":
+            s.p1_gamepad = self.ctx.gamepads.cycle(s.p1_gamepad, s.p2_gamepad, direction)
+        elif row == "p2_gamepad":
+            s.p2_gamepad = self.ctx.gamepads.cycle(s.p2_gamepad, s.p1_gamepad, direction)
         elif row == "back":
             self._back()
         self.ctx.audio.set_volumes(s.music_volume, s.sfx_volume)
@@ -87,7 +93,7 @@ class SettingsState(GameState):
 
     def draw(self, screen: pygame.Surface) -> None:
         screen.fill(self.ctx.theme.background)
-        draw_center_text(screen, self.ctx.fonts["heading"], "Settings", self.ctx.theme.text, (480, 70))
+        draw_center_text(screen, self.ctx.fonts["heading"], "Settings", self.ctx.theme.text, (480, 38))
         key_labels = self.ctx.settings.keys.labels()
         labels = [
             f"Music Volume  {self.ctx.settings.music_volume:.0%}",
@@ -100,21 +106,28 @@ class SettingsState(GameState):
             f"P1 Down  {key_labels['p1_down']}",
             f"P2 Up  {key_labels['p2_up']}",
             f"P2 Down  {key_labels['p2_down']}",
+            f"P1 Gamepad  {self.ctx.gamepads.label(self.ctx.settings.p1_gamepad)}",
+            f"P2 Gamepad  {self.ctx.gamepads.label(self.ctx.settings.p2_gamepad)}",
             "Back",
         ]
         if self.rebinding:
             binding_name = self.rebinding.replace("_", " ").upper()
-            draw_center_text(
-                screen,
-                self.ctx.fonts["small"],
-                f"Press a replacement key for {binding_name}. Existing bindings are rejected.",
-                self.ctx.theme.accent,
-                (480, 480),
-            )
+            hint = f"Press a replacement key for {binding_name}. Existing bindings are rejected."
+        elif self.rows[self.selected] in {"p1_gamepad", "p2_gamepad"}:
+            pads = self.ctx.gamepads
+            moving = [f"#{slot}" for slot in pads.devices if pads.direction(slot)]
+            hint = "Left/Right: choose a free gamepad or Off. Move a stick to check its number."
+            if moving:
+                hint = f"Moving: {', '.join(moving)}     Left/Right: choose a free gamepad or Off."
+            elif not pads.devices:
+                hint = "Connect a gamepad to assign it."
+        else:
+            hint = ""
+        draw_center_text(screen, self.ctx.fonts["small"], hint, self.ctx.theme.accent, (480, 514))
         for idx, label in enumerate(labels):
-            y = 118 + idx * 36
+            y = 83 + idx * 33
             color = self.ctx.theme.accent if idx == self.selected else self.ctx.theme.text
-            draw_center_text(screen, self.ctx.fonts["menu"], label, color, (455, y))
+            draw_center_text(screen, self.ctx.fonts["menu"], label, color, (480, y))
             if self.rows[idx] == "motion":
                 draw_toggle(
                     screen,
