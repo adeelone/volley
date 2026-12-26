@@ -16,7 +16,7 @@ class ModeSelectState(GameState):
         self.menu = Menu(
             [
                 MenuChoice(Mode.VS_AI.value, Mode.VS_AI.value, "Solo match against a tuned opponent."),
-                MenuChoice(Mode.TWO_PLAYER.value, Mode.TWO_PLAYER.value, "Local W/S vs Up/Down match."),
+                MenuChoice(Mode.TWO_PLAYER.value, Mode.TWO_PLAYER.value, "Local match with keyboard or gamepads."),
                 MenuChoice(Mode.RALLY.value, Mode.RALLY.value, "One paddle. Longest rally wins."),
                 MenuChoice("Back", "back"),
             ],

@@ -26,9 +26,12 @@ class ControlsState(GameState):
         screen.fill(self.ctx.theme.background)
         draw_center_text(screen, self.ctx.fonts["heading"], "Controls", self.ctx.theme.text, (480, 78))
         labels = self.ctx.settings.keys.labels()
+        gamepads = self.ctx.gamepads
         lines = [
             f"P1 Up / Down: {labels['p1_up']} / {labels['p1_down']}",
             f"P2 Up / Down: {labels['p2_up']} / {labels['p2_down']}",
+            f"Gamepads: P1 {gamepads.label(self.ctx.settings.p1_gamepad)}   P2 {gamepads.label(self.ctx.settings.p2_gamepad)}",
+            "Assign gamepads in Settings. Move up/down with the stick or D-pad.",
             "Menus: Arrow keys or W/S, Enter/Space, mouse hover/click",
             "Esc: pause/back   F3: debug overlay   F11: fullscreen",
             "Press Enter or Esc to return",
@@ -39,5 +42,5 @@ class ControlsState(GameState):
                 self.ctx.fonts["menu" if idx < 2 else "small"],
                 line,
                 self.ctx.theme.accent if idx < 2 else self.ctx.theme.text,
-                (480, 165 + idx * 58),
+                (480, 146 + idx * 53),
             )

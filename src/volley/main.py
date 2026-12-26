@@ -9,6 +9,7 @@ from volley.audio import AudioManager
 from volley.config import BALL_MAX_SPEED, FPS, HEIGHT, MAX_DT, VALID_TRANSITIONS, WIDTH, Difficulty, Mode, StateId
 from volley.entities.ball import Ball
 from volley.entities.paddle import Paddle
+from volley.gamepads import Gamepads
 from volley.settings import GameSettings, load_settings, save_settings
 from volley.states import (
     ControlsState,
@@ -74,6 +75,7 @@ class Game:
         asset_root = Path(__file__).resolve().parent / "assets"
         self.audio = AudioManager(asset_root, self.settings.music_volume, self.settings.sfx_volume)
         self.demo = DemoRally()
+        self.gamepads = Gamepads()
         self.playing = PlayingState(self)
         self.states = {
             StateId.MAIN_MENU: MainMenuState(self),
@@ -142,6 +144,10 @@ class Game:
             for event in pygame.event.get():
                 if event.type == pygame.QUIT:
                     self.running = False
+                elif event.type == pygame.JOYDEVICEADDED:
+                    self.gamepads.add(event.device_index)
+                elif event.type == pygame.JOYDEVICEREMOVED:
+                    self.gamepads.remove(event.instance_id)
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_F3:
                     self.debug = not self.debug
                 elif event.type == pygame.KEYDOWN and event.key == pygame.K_F11:
